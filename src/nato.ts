@@ -42,8 +42,8 @@ const DECODE = new Map<string, string>([
 
 /**
  * "Mike Alpha Delta Echo mic uniform" -> "MADEMU".
- * When most words are code words, the rest are taken as misheard ones and give their first letter.
- * Anything else is just joined in capitals: "Maria 42" -> "MARIA42".
+ * Every word gives its first letter, code word or not, so misheard words still work.
+ * Number words give digits, and numbers are kept: "September four 11th" -> "S411".
  * Symbols are spoken: "dash"/"hyphen" -> "-", "underscore" -> "_", "dot" -> ".". Punctuation inside a word or
  * number ("3.3", "3-3") is dropped, because speech recognition adds it by itself.
  */
@@ -58,10 +58,11 @@ export function toLetters(text: string): string {
     .replace(/\bunder\s?score\b|_/g, ' _ ')
     .split(/[^\p{L}\p{M}\d_.-]+/u)
     .filter(Boolean)
-  const spoken = words.filter((w) => /\p{L}/u.test(w))
-  const isCode = spoken.filter((w) => DECODE.has(w)).length > spoken.length / 2
   return words
-    .map((w) => (isCode && /\p{L}/u.test(w) ? (DECODE.get(w) ?? [...w][0]) : w))
+    .map((w) => {
+      if (/\d/.test(w)) return w.replace(/(\d)(?:st|nd|rd|th)$/, '$1')
+      return DECODE.get(w) ?? [...w][0]
+    })
     .join('')
     .toUpperCase()
 }

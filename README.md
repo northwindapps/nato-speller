@@ -25,9 +25,9 @@ It is for taking down names, codes and serial numbers that someone spells out lo
 
 **Symbols are spoken words.** Speech recognition adds punctuation by itself: "three three" can come back as `3.3`. The app can't tell those marks from intended ones, so it ignores punctuation inside words and numbers. You say "dash", "underscore" or "dot" instead.
 
-**Misheard words still count.** When most of the words are code words, an unknown one gives its first letter, so "Mike Alfa Delta Eko" is still `MADE`. Other text is joined in capitals.
+**Every word gives its first letter.** Speech recognition often swaps a code word for a similar one, usually with the same first letter: "Mike Alfa Delta Eko" is still `MADE`. Number words become digits.
 
-**You can correct before saving.** Dictation fills an editable box and never adds to the list directly.
+**You can correct before saving.** Dictation fills an editable box and never adds to the list directly. Dictating again continues the same text, so a long code can be said in parts.
 
 **Offline support is a small service worker.** The build lists its own files and versions them by content. The app opens from the saved copy and downloads updates in the background, so a new version appears the next time it is opened.
 

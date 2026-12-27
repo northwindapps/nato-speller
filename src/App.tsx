@@ -37,7 +37,9 @@ export default function App() {
   const [draft, setDraft] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const speaker = useSpeaker()
-  const mic = useDictation((text) => setDraft(cleanTranscript(text)))
+  const beforeMic = useRef('') // text already there when dictation starts
+  const mic = useDictation((text) =>
+    setDraft([beforeMic.current, cleanTranscript(text)].filter(Boolean).join(' ')))
 
   useEffect(() => save(ITEMS_KEY, items), [items])
   useEffect(() => save(RATE_KEY, rate), [rate])
@@ -52,9 +54,16 @@ export default function App() {
     input.current?.focus()
   }
 
+  function clear() {
+    mic.abort()
+    setDraft('')
+    input.current?.focus()
+  }
+
   function toggleMic() {
     if (mic.listening) return mic.stop()
     speaker.stop() // otherwise the mic hears the app
+    beforeMic.current = draft.trim()
     mic.start()
   }
 
@@ -97,11 +106,12 @@ export default function App() {
             {mic.listening ? 'Stop' : 'Dictate'}
           </button>
         )}
+        {draft && <button type="button" onClick={clear}>Clear</button>}
         <button type="submit" className="primary" disabled={!draft.trim()}>Add</button>
       </form>
       <p className="hint" role="status">
         {mic.error || (mic.supported
-          ? 'Say code words, like “Mike Alfa Delta Echo”. For symbols, say “dash”, “underscore” or “dot”.'
+          ? 'Say code words, like “Mike Alfa Delta Echo”. For symbols, say “dash”, “underscore” or “dot”. Long code? Dictate again to continue.'
           : 'This browser has no speech recognition. Type here, or use Chrome or Safari to dictate.')}
       </p>
 

@@ -21,10 +21,12 @@ test('code words become capital letters', () => {
   assert.equal(toLetters('X-ray x ray Alfa 4 two'), 'XXA42')
   assert.equal(toLetters('Mike Alfa Delta Eko'), 'MADE') // misheard
 })
-test('other text is joined in capitals', () => {
-  assert.equal(toLetters('Maria 42'), 'MARIA42')
+test('every word gives its first letter, numbers are kept', () => {
+  assert.equal(toLetters('September September 11th'), 'SS11')
+  assert.equal(toLetters('September September Alpha 1 234.5'), 'SSA12345')
+  assert.equal(toLetters('Maria 42'), 'M42')
   assert.equal(toLetters('M A R I A'), 'MARIA')
-  assert.equal(toLetters('Mike Smith'), 'MIKESMITH')
+  assert.equal(toLetters('A12 1st 22nd'), 'A12122')
 })
 test('symbols are spoken; automatic punctuation is ignored', () => {
   assert.equal(toLetters('Alpha Echo October November 3.3'), 'AEON33')

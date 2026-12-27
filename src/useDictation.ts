@@ -24,7 +24,7 @@ const ERRORS: Record<string, string> = {
   'service-not-allowed': 'Speech recognition is blocked or turned off in this browser.',
   'no-speech': 'Nothing heard. Try again.',
   'audio-capture': 'No microphone found.',
-  network: 'Speech recognition could not reach its service. Check your connection.',
+  network: 'Dictation needs an internet connection in this browser. You can still type.',
 }
 
 export function useDictation(onText: (text: string) => void) {

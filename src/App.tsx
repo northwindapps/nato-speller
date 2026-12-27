@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { cleanTranscript, toLetters, toSpokenText } from './nato'
+import { saveCsv, toCsv } from './csv'
 import { useDictation } from './useDictation'
 import { useSpeaker } from './useSpeaker'
 
@@ -77,6 +78,14 @@ export default function App() {
     setItems(items.filter((i) => i.id !== id))
   }
 
+  function exportCsv() {
+    const now = new Date()
+    const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((n) => String(n).padStart(2, '0')).join('-')
+    const rows = items.map((i) => [i.text, toLetters(i.text)])
+    void saveCsv(`nato-codes-${date}.csv`, toCsv([['Dictated', 'Code'], ...rows]))
+  }
+
   return (
     <main>
       <header>
@@ -118,6 +127,11 @@ export default function App() {
       {items.length === 0 ? (
         <p className="empty">Nothing here yet. Dictate code words to get the letters.</p>
       ) : (
+        <>
+        <div className="bar">
+          <span>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+          <button onClick={exportCsv}>Export CSV</button>
+        </div>
         <ul className="items">
           {items.map((item) => (
             <Row
@@ -133,6 +147,7 @@ export default function App() {
             />
           ))}
         </ul>
+        </>
       )}
     </main>
   )
@@ -146,6 +161,23 @@ function Row({ item, speaking, onSpeak, onChange, onRemove }: {
   onRemove: () => void
 }) {
   const [edit, setEdit] = useState<string | null>(null)
+  const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle')
+  const letters = toLetters(edit ?? item.text)
+
+  useEffect(() => {
+    if (copy === 'idle') return
+    const timer = setTimeout(() => setCopy('idle'), 1500)
+    return () => clearTimeout(timer)
+  }, [copy])
+
+  async function copyLetters() {
+    try {
+      await navigator.clipboard.writeText(letters)
+      setCopy('done')
+    } catch {
+      setCopy('failed')
+    }
+  }
 
   function commit() {
     const text = edit?.trim()
@@ -172,13 +204,37 @@ function Row({ item, speaking, onSpeak, onChange, onRemove }: {
         />
       )}
       <span>:</span>
-      <span className="letters">{toLetters(edit ?? item.text)}</span>
-      {onSpeak && (
-        <button onClick={onSpeak} aria-label={`${speaking ? 'Stop' : 'Speak'} ${item.text}`}>
-          {speaking ? 'Stop' : 'Speak'}
-        </button>
-      )}
-      <button className="quiet" onClick={onRemove} aria-label={`Delete ${item.text}`}>×</button>
+      <span className="letters">
+        {copy === 'done' ? 'Copied' : copy === 'failed' ? 'Copy failed' : letters}
+      </span>
+      <div className="actions">
+        <IconButton label={`Copy ${letters}`} icon={copy === 'done' ? 'check' : 'copy'} onClick={copyLetters} />
+        {onSpeak && (
+          <IconButton label={`${speaking ? 'Stop' : 'Speak'} ${letters}`}
+            icon={speaking ? 'stop' : 'speak'} onClick={onSpeak} />
+        )}
+        <IconButton label={`Delete ${item.text}`} icon="delete" onClick={onRemove} />
+      </div>
     </li>
+  )
+}
+
+const ICONS = {
+  copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
+  check: 'M4 12l5 5L20 6',
+  speak: 'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
+  stop: 'M6 6h12v12H6z',
+  delete: 'M6 6l12 12M18 6L6 18',
+}
+
+function IconButton({ label, icon, onClick }: {
+  label: string
+  icon: keyof typeof ICONS
+  onClick: () => void
+}) {
+  return (
+    <button className="icon" title={label.split(' ')[0]} aria-label={label} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[icon]} /></svg>
+    </button>
   )
 }

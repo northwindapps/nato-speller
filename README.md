@@ -12,6 +12,7 @@ It is for taking down names, codes and serial numbers that someone spells out lo
 
 - Takes dictated or typed code words and keeps the results in a list, saved in your browser.
 - Reads any entry back as code words, at a speed you choose.
+- Copies a single code, or exports the whole list as a CSV file.
 - Opens without a connection after the first visit.
 
 | You say | You get |
